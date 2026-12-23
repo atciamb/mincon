@@ -96,6 +96,15 @@ feature.
 generates its results in the same JSONL schema; commit the output and
 `profiles.py` will treat `fmincon` as one more solver.
 
+**Before committing any MATLAB output**, run this on the machine that made it:
+
+    python scripts/scrub_matlab_records.py bench/results
+
+It drops `fmincon`'s messages, warnings and stack traces, and swaps the machine
+and user names for `<host>` and `<home>`. No numbers change, and the tables only
+use the exit flag. CI fails if MATLAB's text gets committed. Check that your
+MATLAB licence allows this kind of benchmark first (`docs/IP_AUDIT.md`, F-01).
+
 The fairness rules are written at the top of that file and are worth repeating:
 **no gradients supplied to anyone**, default options otherwise, and the success
 criterion applied afterwards by the harness. The plug-and-play case is where

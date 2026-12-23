@@ -13,7 +13,10 @@ Pipeline (all paths relative to the repository root):
    — runs the workers (`worker_python.py`, `worker_matlab.m`) with hard
    per-problem limits; resumable; `--repeats k` for timing replicates;
    `mincon@key=value,...` for option ablations.
-5. `python bench/harness/score.py bench/results/NAME/*.A.jsonl -o bench/results/NAME/scored-A.jsonl`
+5. `python scripts/scrub_matlab_records.py bench/results/NAME` on the benchmark machine
+   — run this before committing: it drops MATLAB's text and the machine and user names
+   (`bench/README.md`). Scoring doesn't read them.
+   Then `python bench/harness/score.py bench/results/NAME/*.A.jsonl -o bench/results/NAME/scored-A.jsonl`
    — attaches the independent oracle verdict (`oracle.py`) under the frozen
    target version.
 6. `python bench/harness/analyze.py bench/results/NAME/scored-A.jsonl --baseline fmincon-interior-point`
