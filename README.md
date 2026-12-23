@@ -2,6 +2,8 @@
 Python supremacy:
 A nonlinear constrained optimizer in Rust, aimed at what MATLAB's `fmincon`
 does well, with Rust computations for blazing speed and Python wheels built using maturin.
+mincon is an independent project, not affiliated with or endorsed by The MathWorks, Inc.
+([trademarks](#trademarks-and-independence)).
 Experimental releases are [on PyPI](https://pypi.org/project/mincon/): install with
 `pip install mincon`. Version 0.2.0 ([changelog](CHANGELOG.md)) adds macOS wheels to
 Windows and Linux x86_64.
@@ -344,8 +346,25 @@ A benchmark with no losses in it is a benchmark nobody believes.
 
 ## Licence
 
-MIT or Apache-2.0, at your option. Every dependency is MIT, Apache-2.0 or BSD;
-nothing here requires a licence, a Fortran toolchain, or HSL.
+MIT or Apache-2.0, at your option. Every dependency has a permissive licence
+(MIT, Apache-2.0 or BSD, plus matplotlib's own for the optional `bench` extra);
+nothing here requires a licence, a Fortran toolchain, or HSL. The sparse
+factorization adapts code from QDLDL; its credit and the other third-party
+notices are in [`NOTICE`](NOTICE) and the wheel's `THIRD_PARTY_LICENSES.txt`.
+
+## Trademarks and independence
+
+MATLAB is a registered trademark of The MathWorks, Inc., and `fmincon` is part
+of their Optimization Toolbox. mincon is its own project: not affiliated with,
+sponsored by or endorsed by MathWorks, and with no MathWorks code in it. We use
+the names `fmincon` and `MATLAB` to say what the interface is compatible with
+and which solver the benchmarks ran against. You don't need MATLAB to install
+or use mincon. The papers behind the algorithms are listed in
+[`docs/09_RESOURCES.md`](docs/09_RESOURCES.md).
+
+The `fmincon` numbers here come from one MATLAB release on our own test
+problems ([protocol](docs/15_BENCHMARK_PROTOCOL_V2.md)). The published records
+keep its exit flags, points and counts, but not its messages or console output.
 
 ## Acknowledgements
 

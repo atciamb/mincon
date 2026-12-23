@@ -7,6 +7,8 @@ scaling and solver configuration have automatic defaults.
 **Experimental release.** This is research software under active
 development, not a completed or proven superior replacement for MATLAB's
 `fmincon`. It computes local solutions; it does not guarantee global minima.
+mincon is independent of, and not endorsed by, The MathWorks, Inc.
+([Trademarks](#trademarks)).
 
 ## Install
 
@@ -230,6 +232,13 @@ goes to the repository whatever it finds.
 
 ## License
 
-MIT OR Apache-2.0. Rust dependency notices are included in the installed
-package as `THIRD_PARTY_LICENSES.txt`. Source is included in the source
-distribution; no MATLAB installation or license is required.
+MIT OR Apache-2.0. The notices for the Rust dependencies and for the QDLDL
+code we adapted are in the installed package as `THIRD_PARTY_LICENSES.txt`. Source is included in the source distribution; no
+MATLAB installation or license is required.
+
+## Trademarks
+
+MATLAB is a registered trademark of The MathWorks, Inc., and `fmincon` is part
+of their Optimization Toolbox. mincon is its own project: not affiliated with,
+sponsored by or endorsed by MathWorks, and with no MathWorks code in it. The
+names only say what the interface is compatible with.
