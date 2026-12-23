@@ -19,7 +19,9 @@ messages as in 0.2.0. Round 6 still measures the wheel sealed for it
   (`crates/mincon-linalg/src/ldlt.rs`), in `NOTICE` and in the wheel.
 * `LICENSE-APACHE` is the full licence text, and the wheel's notices now cover
   the Rust standard library.
-* The `mincon` crate's description no longer calls it an answer to `fmincon`.
+* The `mincon` crate's description no longer calls it an answer to `fmincon`,
+  and the PyPI summary and keywords drop "MATLAB-style" and `fmincon`. The PyPI
+  README shows how to call the function and what each argument does.
 * Fixed comments that got `fmincon` wrong, and added missing citations
   (`docs/09`).
 * Benchmark records no longer contain MATLAB's messages or our machine and user
