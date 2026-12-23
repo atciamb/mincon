@@ -6,6 +6,25 @@ after an ablation on the whole development corpus (`docs/22`, `docs/23`). What
 is measured against `fmincon` and SciPy, including where they win, is in
 `README.md` and `docs/17_CLAIM_AUDIT.md`.
 
+## Unreleased
+
+Licence and trademark clean-up after `docs/IP_AUDIT.md`. No behaviour changed:
+`mincon.fmincon` takes the same arguments and returns the same results and
+messages as in 0.2.0. Round 6 still measures the wheel sealed for it
+(`d57902fa79492531`).
+
+* Both READMEs, the `fmincon` docstring and a new `NOTICE` say that MATLAB is a
+  MathWorks trademark and that mincon is independent.
+* QDLDL is credited where we adapted its code
+  (`crates/mincon-linalg/src/ldlt.rs`), in `NOTICE` and in the wheel.
+* `LICENSE-APACHE` is the full licence text, and the wheel's notices now cover
+  the Rust standard library.
+* The `mincon` crate's description no longer calls it an answer to `fmincon`.
+* Fixed comments that got `fmincon` wrong, and added missing citations
+  (`docs/09`).
+* Benchmark records no longer contain MATLAB's messages or our machine and user
+  names (`scripts/scrub_matlab_records.py`, checked in CI).
+
 ## 0.2.0 (September 18, 2026)
 
 Experimental. `success` still means a certified point and nothing else; an
