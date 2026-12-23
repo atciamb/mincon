@@ -393,7 +393,7 @@ console output (F-05).
 
 ### 6.5 Docs that report `fmincon` numbers
 
-- `README.md:33-92` (status block: attainment, evaluation ratios, "13× faster", friction audit), `:245-248`
+- `README.md:33-92` (status block: attainment, evaluation ratios, wall time, friction audit), `:245-248`
 - `bench/parity/README.md:13-33`
 - `docs/16_FAILURE_ATLAS.md:12-50`
 - `docs/17_CLAIM_AUDIT.md:9-30`
@@ -490,12 +490,12 @@ rewritten: every item below changes the current tree only.
 
 | ID | Status | What changed |
 |---|---|---|
-| F-01 | open, for the owner and counsel | nothing in the tree can settle it; the published records no longer carry MathWorks' text (F-05, F-06) |
+| F-01 | open, for the owner and counsel | the licence question itself is still open. The `fmincon` records, logs and comparison reports were removed from the tree, and so were the figures quoted in the README, the docs and the results summaries (§6.4, §6.5). Three best-known target values that came from `fmincon` reference runs (CATENARY_40, DISPATCH_20, EXPFIT2_NOISY) stay in `bench/corpus/targets_v3`-`v7.json`, because v7 is sealed for round 6 |
 | F-02 | open, for the owner | nothing in the tree can settle it |
 | F-03 | done | trademark and non-affiliation notice in `README.md` (§ Trademarks and independence), `crates/mincon-py/README.md`, the `fmincon` docstring and `NOTICE` |
 | F-04 | done | `crates/mincon/Cargo.toml` description reworded; PyPI summary without "MATLAB-style"; keyword `fmincon` dropped (all from the next release). The exported `fmincon` function and `Options::fmincon_compatible` keep their names, as interoperability use with the F-03 notice |
-| F-05 | done | the three logs' stack traces replaced by `[stack trace removed]` and their MATLAB warnings by `[MATLAB warning removed]`; `scripts/scrub_matlab_records.py` does this for any future log |
-| F-06 | done | `native_message` / `message` of the 3,614 `fmincon` records set to `null`, MATLAB warnings to `[]`, exit flags and every number unchanged (85 record files); the exit headlines in the friction audit's four `matlab_run.log` files and in the message column of its four `summary.md` files removed, and the two prose quotations of one headline paraphrased (`docs/16`, `s7-friction/README.md`); CI job `records` fails if such text is committed again. The sealed round-6 worker (`bench/harness/worker_matlab.m`) is unchanged so that its hash still matches `SEAL.md`; its output is scrubbed before it is committed |
+| F-05 | done | the three logs were removed; `scripts/scrub_matlab_records.py` cleans any future one |
+| F-06 | done | the records were removed (F-01), and the exit headlines quoted in the friction audit's summaries, `docs/16` and `s7-friction/README.md` removed or paraphrased; CI job `records` fails if such text is committed again. The sealed round-6 worker (`bench/harness/worker_matlab.m`) is unchanged so that its hash still matches `SEAL.md` |
 | F-07 | kept | attributed short quotations |
 | F-08 | partly | `crates/mincon-core/src/error.rs` cites the MathWorks page it paraphrased. The `StepTolerance` and `FunctionTolerance` messages are kept: they share three words with `fmincon`'s, and rewording them would change what `mincon.fmincon` returns |
 | F-09 | done | QDLDL copyright and Apache-2.0 notice in the `ldlt.rs` header, `NOTICE` and `THIRD_PARTY_LICENSES.txt`; full Apache-2.0 text in both `LICENSE-APACHE` files; the Rust standard library's notice in `THIRD_PARTY_LICENSES.txt` (`scripts/build_license_notice.py`) |

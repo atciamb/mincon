@@ -94,11 +94,10 @@ four fmincon arms.
 
 What v3 changed in the harness was checked on development problems only (HS71, DECONV_60,
 TCPORT_20, all nine arms, both tracks): every count that round 5 also recorded is reproduced
-(fmincon-interior-point 3050 on DECONV_60 at its factory cap, fmincon-sqp 6039, mincon 1552,
-SLSQP 2562, trust-constr 19 520), the lifted arms run past the cap (12 569 and 9 403, both
-converged), a SciPy run given 0.05 s or 40 evaluations stops there with `native_status = -98`,
-and on track C fmincon-sqp's gradient count is now its own (15 against 22 objective calls on
-TCPORT_20; it was equal to the objective count by construction).
+(mincon 1552 on DECONV_60, SLSQP 2562, trust-constr 19 520; `fmincon` counts removed December
+2026), the lifted arms run past the cap, a SciPy run given 0.05 s or 40 evaluations stops there
+with `native_status = -98`, and on track C fmincon-sqp's gradient count is now its own (it was
+equal to the objective count by construction).
 
 Results are reported as measured. After this run final6 is development material like its
 predecessors, and only this run may change `docs/17` or the README status block.

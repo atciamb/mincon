@@ -20,9 +20,7 @@ bounded by the derivative accuracy.
 `ablation-vs-off.md`: same 119/127 attained; evaluations **0.97× [0.96,
 1.01]** of the same build with the option off; HS62 0.20×, HS100 0.22×,
 HS74 0.52×, HS83 0.68×; worst regressions PRESSURE_VESSEL and WELDED_BEAM
-1.17× (escalation to central). Against fmincon-interior-point on these 130
-problems: 119 vs 112 attained (+5.5 pp [+1.3, +32.3]), evaluations 1.06×
-[0.90, 1.08].
+1.17× (escalation to central).
 
 ## Rejected: barrier floor tied to primal infeasibility
 

@@ -10,14 +10,12 @@ any claim.
 ## 1. Question
 
 **Q1.** Both members need 150–500 iterations on MAXENT_200, ELLIPSOID2_200,
-CHAINROSEN_BOX_200, ELLIPSOID_500 and (SQP alone) QUADSPHERE_100, where
-`fmincon-ip` needs 45–92 and an exact-Hessian method would need 10–50. With
-finite differences every iteration costs n + 1 evaluations, so this is the
-whole of the remaining evaluation gap to `fmincon-sqp` (1.13 [0.97, 1.38] in
-round 3, MAXENT_200 alone) and of mincon's two budget failures. Can a rule
-inside the shared quasi-Newton update, costing no extra model evaluations,
-remove most of these iterations without costing anything on the 140 small
-problems?
+CHAINROSEN_BOX_200, ELLIPSOID_500 and (SQP alone) QUADSPHERE_100, where an
+exact-Hessian method would need 10–50. With finite differences every iteration
+costs n + 1 evaluations, so this is the whole of mincon's two budget failures.
+Can a rule inside the shared quasi-Newton update, costing no extra model
+evaluations, remove most of these iterations without costing anything on the
+140 small problems?
 
 ## 2. Mechanism (from `bench/results/r5-large-n/README.md`)
 

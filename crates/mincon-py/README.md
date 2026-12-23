@@ -250,13 +250,13 @@ under finite differences) are not implemented.
 The local development gate is 56/56 fixture outcomes through the default
 portfolio (53 strict `Optimal` returns; passes also include accurate points
 with non-success statuses and expected infeasible or unbounded diagnostics),
-205 Rust tests and 57 Python tests. The measured standing against `fmincon`
-and SciPy on a 185-problem corpus, including where they win, is in the
-repository README and `docs/17_CLAIM_AUDIT.md`. Those sealed comparisons
-(rounds 1 to 5) were run on earlier candidates: the defaults added since
-round 5 are ablated on the development corpus and not yet qualified on a
-held-out round. A sixth sealed round measures this release, and its report
-goes to the repository whatever it finds.
+205 Rust tests and 57 Python tests. The measured standing against SciPy on a
+185-problem corpus, including where it wins, is in the repository README and
+`docs/17_CLAIM_AUDIT.md`. Those sealed comparisons (rounds 1 to 5) were run
+on earlier candidates: the defaults added since round 5 are ablated on the
+development corpus and not yet qualified on a held-out round. A sixth sealed
+round measures this release, and its report goes to the repository whatever
+it finds.
 
 ## License
 

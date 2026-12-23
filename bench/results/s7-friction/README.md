@@ -1,5 +1,7 @@
 # Friction audit S-D: realistic problems with a user's minimal inputs (September 12, 2026)
 
+*The `fmincon` figures were removed from this report in December 2026.*
+
 The baseline for round 5 (`docs/22_ROUND5_ROBUSTNESS_PLAN.md`). Fourteen problems written the
 way a user writes them for MATLAB's `fmincon` (an objective, a start, and whichever of `A, b,
 Aeq, beq, lb, ub, nonlcon` the problem has), given to five solvers on the first try with no
@@ -8,16 +10,14 @@ gradient the user supplied. Definitions, references and runners are in `bench/fr
 (`problems.py`, `run.py`, `friction_problems.m`, `run_friction_matlab.m`, `summarize.py`);
 `summary.md` and `scored.jsonl` here are the scored output, `*.jsonl` the raw records.
 
-Every returned point is judged by the independent oracle (`bench/harness/oracle.py`):
-attained means feasible to 1e-6 and objective within 1e-4 relative of a reference that is
-independent of every solver under test (closed forms, published optima polished on their
-active set, bounded-variable least squares, a KKT-verified convex solve). The MATLAB and Python
-definitions agree at x0 to 3.6e-11 relative over all 28 MATLAB records. Solvers: mincon 0.1.0
+Every returned point is judged by the independent oracle (`bench/harness/oracle.py`): attained
+means feasible to 1e-6 and objective within 1e-4 relative of a reference that is independent of
+every solver under test (closed forms, published optima polished on their active set,
+bounded-variable least squares, a KKT-verified convex solve). The MATLAB and Python definitions
+agree at x0 to 3.6e-11 relative over all 28 MATLAB records. Solvers: mincon 0.1.0
 (`mincon.fmincon`, wheel of the committed tree, default everything, so the portfolio and all
-threads), SciPy 1.18.1 SLSQP and trust-constr (defaults), MATLAB R2025b `fmincon`
-interior-point and sqp (`Display='off'` only, plus `SpecifyObjectiveGradient` on the one
-problem where the user supplied a gradient). One run each, single machine; wall times are
-one-shot and include MATLAB's first-call overhead, so they are not comparable across languages.
+threads), SciPy 1.18.1 SLSQP and trust-constr (defaults). One run each, single machine; wall
+times are one-shot.
 
 ## 1. The problems
 
@@ -45,44 +45,40 @@ certificate (success reported at a point the oracle does not certify as first-or
 stationary); `k` = success reported at a point the oracle does certify but which is not the
 reference optimum; `?` = attained but not reported as success.
 
-| problem | fmincon-interior-point | fmincon-sqp | **mincon** | scipy-slsqp | scipy-trust-constr |
-|---|---|---|---|---|---|
-| chainrosen20 | Y? 3014 | n 2014 | Y 2483 | n 2188 | Y 8001 |
-| odefit | Y 160 | Y 135 | Y 96 | Y 104 | Y 376 |
-| portfolio_risk | Y 250 | Y 111 | Y 111 | Y 99 | Y 153 |
-| pressure_vessel | Y 63 | Y 32 | Y 57 | n 105 | Y 655 |
-| nan_region | Y 32 | Y 18 | Y 22 | Y 31 | n! 21 |
-| hs71 | Y 46 | Y 30 | Y 32 | Y 25 | Y 650 |
-| linear_only | Y 142 | Y 92 | Y 121 | Y 61 | Y 175 |
-| with_args | Y 86 | Y 77 | Y 99 | Y 61 | Y 100 |
-| wrong_gradient | n! 45 | n! 49 | n 477 | n! 416 | n! 407 |
-| infeasible_start_far | Y 199 | Y 33 | Y 99 | Y 33 | Y 462 |
-| bad_scaling | nk 20 | n 11 | n! 64 | n 3 | nk 84 |
-| noisy_simulator | Y 183 | Y 68 | Y 86 | Y 28 | Y 255 |
-| box_lsq | n 3009 | Y? 5049 | Y 8595 | Y 3213 | Y 7803 |
-| equality_circle | Y 44 | Y 24 | Y 26 | Y 20 | Y 44 |
-| **attained** | **11/14** | **11/14** | **12/14** | **10/14** | **11/14** |
-| false certificates (`!`) | 1 | 1 | 1 | 1 | 2 |
-| certified stationary point that is not the optimum (`k`) | 1 | 0 | 0 | 0 | 1 |
-| attained without reporting success (`?`) | 1 | 1 | 0 | 0 | 0 |
+| problem | **mincon** | scipy-slsqp | scipy-trust-constr |
+|---|---|---|---|
+| chainrosen20 | Y 2483 | n 2188 | Y 8001 |
+| odefit | Y 96 | Y 104 | Y 376 |
+| portfolio_risk | Y 111 | Y 99 | Y 153 |
+| pressure_vessel | Y 57 | n 105 | Y 655 |
+| nan_region | Y 22 | Y 31 | n! 21 |
+| hs71 | Y 32 | Y 25 | Y 650 |
+| linear_only | Y 121 | Y 61 | Y 175 |
+| with_args | Y 99 | Y 61 | Y 100 |
+| wrong_gradient | n 477 | n! 416 | n! 407 |
+| infeasible_start_far | Y 99 | Y 33 | Y 462 |
+| bad_scaling | n! 64 | n 3 | nk 84 |
+| noisy_simulator | Y 86 | Y 28 | Y 255 |
+| box_lsq | Y 8595 | Y 3213 | Y 7803 |
+| equality_circle | Y 26 | Y 20 | Y 44 |
+| **attained** | **12/14** | **10/14** | **11/14** |
+| false certificates (`!`) | 1 | 1 | 2 |
+| certified stationary point that is not the optimum (`k`) | 0 | 0 | 1 |
+| attained without reporting success (`?`) | 0 | 0 | 0 |
 
 What the records say:
 
-* **mincon attains the most on the first try (12/14)**, with one false certificate, like
-  fmincon-interior-point, fmincon-sqp and SLSQP (trust-constr has two). It attains everything any
-  other solver attains, plus chainrosen20 (fmincon-sqp and SLSQP stop at their default
-  iteration or evaluation caps, fmincon-interior-point reaches the target but reports its cap)
-  and box_lsq (fmincon-interior-point's 3000-evaluation default cap ends it 1.3e-3 short).
-* **No solver attains `wrong_gradient` or `bad_scaling`.** Four of five certify a wrong point on
-  `wrong_gradient`; mincon alone refuses (exit 2, `success = False`) but says "Local minimum
-  possible. Step size below tolerance", which does not tell the user what is wrong. On
-  `bad_scaling`, a two-variable convex problem, fmincon-interior-point and trust-constr stop
-  at f = 16.4 against 0.169 and report success: the oracle certifies that point as first-order
-  stationary (the gradient component along the 1e6-scale variable is 1e-7 relative to the
-  other, invisible to any first-order tolerance), so it is the scaling pathology, not a false
-  certificate. mincon reports success at f = 120.7, a point the oracle rejects, which is a
-  false certificate; fmincon-sqp and SLSQP fail without claiming success (fmincon-sqp:
-  exit flag -2, infeasible, on a feasible problem).
+* **mincon attains the most on the first try (12/14)**, with one false certificate, like SLSQP
+  (trust-constr has two).
+* **No solver attains `wrong_gradient` or `bad_scaling`.** SLSQP and trust-constr certify a
+  wrong point on `wrong_gradient`; mincon refuses (exit 2, `success = False`) but says "Local
+  minimum possible. Step size below tolerance", which does not tell the user what is wrong. On
+  `bad_scaling`, a two-variable convex problem, trust-constr stops at f = 16.4 against 0.169 and
+  reports success: the oracle certifies that point as first-order stationary (the gradient
+  component along the 1e6-scale variable is 1e-7 relative to the other, invisible to any
+  first-order tolerance), so it is the scaling pathology, not a false certificate. mincon
+  reports success at f = 120.7, a point the oracle rejects, which is a false certificate; SLSQP
+  fails without claiming success.
 * **mincon's `bad_scaling` exit is a false certificate**, the one defect in this audit that
   belongs to this project. Mechanism, from the trace and the solver notes: the interior-point
   member pushes the start away from the bound x1 >= 1e-9 by 1e-2 (the push floor is 1, so a
@@ -97,21 +93,17 @@ What the records say:
   quasi-Newton model predicts an objective change of 1e-11 where the true change is 16, the
   merit line search rejects the step, and the exit logic labels a rejected step "the elastic
   QP step vanished" (`docs/16` clusters 19 and 20, defects D11 and D12).
-* **Message quality.** mincon's messages are the most specific when things go well and carry
-  a `notes` list that explains scaling, sparsity and the portfolio; on the two user-error
-  problems they are not more helpful than fmincon's. SLSQP's "Positive directional derivative
-  for linesearch" (pressure_vessel, bad_scaling) and "Iteration limit reached" (chainrosen20,
-  the default 100) leave the user to guess; trust-constr reports success on every problem it
-  fails.
-* **Evaluations.** On the twelve problems mincon attains, its model-boundary count is within
-  1.3x of the best fmincon count on ten and above it on box_lsq (8595 vs fmincon-sqp 5049,
-  which stopped at its cap 2.5e-5 short; SLSQP 3213) and with_args (99 vs 77). The
-  50-variable bound-constrained QP takes 166 interior-point iterations; the same class of
-  problem (OBSTACLE_*, COVQP_*) cost round 4 its evaluation comparison, and it is the routing
-  item of `docs/22`.
+* **Message quality.** mincon's messages are the most specific when things go well and carry a
+  `notes` list that explains scaling, sparsity and the portfolio; on the two user-error problems
+  they do not say what is wrong. SLSQP's "Positive directional derivative for linesearch"
+  (pressure_vessel, bad_scaling) and "Iteration limit reached" (chainrosen20, the default 100)
+  leave the user to guess; trust-constr reports success on every problem it fails.
+* **Evaluations.** mincon's worst count is box_lsq (8595 against SLSQP's 3213). The 50-variable
+  bound-constrained QP takes 166 interior-point iterations; the same class of problem
+  (OBSTACLE_*, COVQP_*) cost round 4 its evaluation comparison, and it is the routing item of
+  `docs/22`.
 * **Wall time** is below 0.05 s for every mincon solve except the ODE fit (0.42 s, all of it in
-  the integrator). MATLAB's one-shot times (0.06 to 1 s) include first-call overhead and say
-  nothing about the solver.
+  the integrator).
 
 ## 3. Input friction, by API
 
@@ -150,7 +142,7 @@ I3 + the API increments), summarised in `summary-i1.md` and `summary-i3.md`:
 | candidate | attained | bad_scaling | wrong_gradient | every other record |
 |---|---|---|---|---|
 | I1 | 12/14 | `Acceptable`, `success = False`, f = 16.46 (two objective rescales; 115 evaluations) | unchanged | identical to the baseline to the evaluation |
-| I1 + I2 + I3 | 12/14 | the SQP member no longer declares infeasibility and certifies the same first-order point fmincon-interior-point certifies (f = 16.44, `k`, 15 evaluations) | stops before iterating: "The supplied derivatives disagree with finite differences along a test direction at x0 (relative error 3.8e-1) ... grad f [1]  4.0 vs -4.0" (11 evaluations) | identical |
+| I1 + I2 + I3 | 12/14 | the SQP member no longer declares infeasibility and certifies a first-order point (f = 16.44, `k`, 15 evaluations) | stops before iterating: "The supplied derivatives disagree with finite differences along a test direction at x0 (relative error 3.8e-1) ... grad f [1]  4.0 vs -4.0" (11 evaluations) | identical |
 | final tree (I1-I4, I7-I9, `scale_variables='auto'` default), `mincon-fmincon-final.jsonl` | **13/14** | attained, `Optimal`, 27 evaluations: the start (1e6, 1e-6) reveals the units and the solve runs in scaled variables (`abl-i8`) | as above | identical (`-i8-auto` and `-final` runs) |
 
 | final tree of the S-E / I5 / I6 session (`quadratic_probe` default, counted KKT pivot signs, no-scale note), `mincon-fmincon-final5.jsonl`, `summary-final5.md` | **13/14** | as above | as above | **box_lsq 8595 -> 1485** (a convex QP: its constant Hessian is built and the SQP member takes 2 iterations), linear_only 121 -> 78 (same), infeasible_start_far 99 -> 116 (a QP too; the build costs more than it saves at n = 10), noisy_simulator 86 -> 107 (looked quadratic along the two lines, the model was built and declined), every other record +4 evaluations (the probe's first line) |
@@ -160,8 +152,7 @@ gradient is wrong, where it is the only solver that refuses to iterate and names
 
 ## Files
 
-`{solver}.jsonl` raw records (Python: `mincon-fmincon`, `scipy-slsqp`, `scipy-trust-constr`;
-MATLAB: `fmincon-interior-point`, `fmincon-sqp`); `scored.jsonl` with oracle verdicts;
-`summary.md` per-solver tables with messages; `python_env.json`; `matlab_run.log`. Re-run:
-`python bench/friction/run.py --out bench/results/s7-friction`, then MATLAB
-`run_friction_matlab('<this dir>')` from `bench/friction`, then `python bench/friction/summarize.py <this dir>`.
+`{solver}.jsonl` raw records (`mincon-fmincon`, `scipy-slsqp`, `scipy-trust-constr`);
+`scored.jsonl` with oracle verdicts; `summary.md` per-solver tables with messages;
+`python_env.json`. Re-run: `python bench/friction/run.py --out bench/results/s7-friction`, then
+`python bench/friction/summarize.py <this dir>`.

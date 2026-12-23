@@ -2,7 +2,7 @@
 
 The fifteen problems of `../s7-friction-d`, mincon only (`mincon-fmincon`, the facade at
 defaults), at wheel `d57902fa79492531`, after `quadratic_bands='decaying'` became the default
-(`docs/22_ROUND5_ROBUSTNESS_PLAN.md` section 7.19). The other four solvers did not change and were
+(`docs/22_ROUND5_ROBUSTNESS_PLAN.md` section 7.19). The other solvers did not change and were
 not re-run; their records, the MATLAB twin's check and the scoring are those of `../s7-friction-d`.
 
 Compared with `../s7-friction-d/mincon-fmincon.jsonl` field by field, the clock fields excluded

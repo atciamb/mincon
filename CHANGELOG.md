@@ -3,8 +3,8 @@
 Versions follow semantic versioning; before 1.0 a minor version may change
 defaults. Every default below went behind an option first and was kept only
 after an ablation on the whole development corpus (`docs/22`, `docs/23`). What
-is measured against `fmincon` and SciPy, including where they win, is in
-`README.md` and `docs/17_CLAIM_AUDIT.md`.
+is measured against SciPy, including where it wins, is in `README.md` and
+`docs/17_CLAIM_AUDIT.md`.
 
 ## Unreleased
 
@@ -24,8 +24,12 @@ messages as in 0.2.0. Round 6 still measures the wheel sealed for it
   README shows how to call the function and what each argument does.
 * Fixed comments that got `fmincon` wrong, and added missing citations
   (`docs/09`).
-* Benchmark records no longer contain MATLAB's messages or our machine and user
-  names (`scripts/scrub_matlab_records.py`, checked in CI).
+* The `fmincon` benchmark results are gone from `bench/results`, and so are the
+  numbers taken from them in the README, the docs and the reports. mincon makes
+  no performance claim against `fmincon`. The scripts that run it are still
+  there. mincon's and SciPy's records are unchanged.
+* The remaining records no longer contain our machine and user names, and CI
+  fails if MATLAB's messages get committed (`scripts/scrub_matlab_records.py`).
 
 ## 0.2.0 (September 18, 2026)
 

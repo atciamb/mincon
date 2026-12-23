@@ -190,9 +190,8 @@ notice in the file and in `NOTICE`.
 code, P-code or toolbox file is opened, printed, stepped through in a debugger
 or copied, and nothing is reverse-engineered from `fmincon`'s behaviour beyond
 what its public interface returns. Documentation is quoted briefly, in
-quotation marks, with the page and the date read (`docs/20` §10). Benchmark
-records keep `fmincon`'s exit flag and numbers, not its messages or console
-text (`scripts/scrub_matlab_records.py`). Names (`fmincon`, option names, exit
+quotation marks, with the page and the date read (`docs/20` §10). `fmincon`
+benchmark output is not published here. Names (`fmincon`, option names, exit
 flag integers) are used only to describe compatibility.
 
 ---

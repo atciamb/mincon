@@ -15,7 +15,7 @@ Pipeline (all paths relative to the repository root):
    `mincon@key=value,...` for option ablations.
 5. `python scripts/scrub_matlab_records.py bench/results/NAME` on the benchmark machine
    — run this before committing: it drops MATLAB's text and the machine and user names
-   (`bench/README.md`). Scoring doesn't read them.
+   (`bench/README.md`). Scoring doesn't read them. Keep the `fmincon` records themselves local.
    Then `python bench/harness/score.py bench/results/NAME/*.A.jsonl -o bench/results/NAME/scored-A.jsonl`
    — attaches the independent oracle verdict (`oracle.py`) under the frozen
    target version.
