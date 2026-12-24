@@ -207,7 +207,9 @@ discriminating family was a friction problem with the seed changed
 
 Then: MATLAB equivalence, targets v7, seal with hashes, the run on both tracks
 with all seven solvers, timing with three repeats, the adversarial pass,
-`docs/17` items, the README status block. Negative results are results.
+`docs/17` items, the README status block. Negative results are results. The
+`fmincon` arms are not published (December 2026): the public report covers
+mincon and SciPy, and says nothing about the `fmincon` half of G1.
 
 Standing (September 18): **designed and sealed, not yet scored.**
 `bench/corpus/heldout6.py` holds 23 problems in 11 families (expspec, loggas,

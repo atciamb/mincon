@@ -102,6 +102,9 @@ equal to the objective count by construction).
 Results are reported as measured. After this run final6 is development material like its
 predecessors, and only this run may change `docs/17` or the README status block.
 
+*Added December 2026, before the run: the `fmincon` arms are not published. The public report
+covers the mincon and SciPy arms. Nothing else in the protocol changes.*
+
 ## Hashes (SHA-256, first 16 hex digits)
 
 | file | hash |
