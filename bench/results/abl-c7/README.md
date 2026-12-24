@@ -51,8 +51,7 @@ the two PORTFOLIO problems (no target yet) contribute to neither.
 ### Where the evaluations go (portfolio)
 
 Wins, largest first: MAXENT_200 **0.157×** (25 166 vs 160 520 model
-evaluations; 59 vs 385 iterations — this is the problem that drove round 3's
-1.13× against `fmincon-sqp`), ELLIPSOID_500 **attained** where the rule-off run
+evaluations; 59 vs 385 iterations), ELLIPSOID_500 **attained** where the rule-off run
 stalled at the budget (f = 2034.13 = target vs 1995.49 with violation 0.85),
 QUADSPHERE_10 0.179×, HS118 0.322×, DISPATCH_20 0.447×, ELLIPSOID_50 0.509×,
 MAXENT_10 0.510×, NNLS_SIMPLEX_30 0.607×, MAXENT_50 0.610×, ELLIPSOID2_20
@@ -113,12 +112,11 @@ by the same first-update rebuild that hurt PORTFOLIO_100 here
 (`../s6v4-final4/README.md` §2). The default is off; the option remains for
 separable problems, where this record stands.
 
-Before that: development-validated. This is the whole corpus (dev plus the former held-out
-rounds, all development material). A **round-4
-held-out set** was required before any superiority claim could be updated
-(`docs/17_CLAIM_AUDIT.md`). The mechanism most affected — MAXENT_200 at
-0.157× — is exactly the one that kept round 3's evaluations against
-`fmincon-sqp` above 1, so round 4 is where that is tested, not asserted.
+Before that: development-validated. This is the whole corpus (dev plus the
+former held-out rounds, all development material). A **round-4 held-out set**
+was required before any superiority claim could be updated
+(`docs/17_CLAIM_AUDIT.md`). The mechanism most affected — MAXENT_200 at 0.157×
+— is tested on round 4, not asserted.
 
 Reviewed September 11 (evening): every record here was regenerated from a
 wheel rebuilt from the committed source on 18 spot runs (identical), the

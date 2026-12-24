@@ -393,7 +393,7 @@ console output (F-05).
 
 ### 6.5 Docs that report `fmincon` numbers
 
-- `README.md:33-92` (status block: attainment, evaluation ratios, "13× faster", friction audit), `:245-248`
+- `README.md:33-92` (status block: attainment, evaluation ratios, wall time, friction audit), `:245-248`
 - `bench/parity/README.md:13-33`
 - `docs/16_FAILURE_ATLAS.md:12-50`
 - `docs/17_CLAIM_AUDIT.md:9-30`
@@ -480,3 +480,30 @@ Limitations:
 - Wächter–Biegler section numbers in §3 were checked against the repository
   docs, not re-read from the paper.
 - The MATLAB licence terms were not available (F-01).
+
+---
+
+## Remediation status (December 23, 2026)
+
+What was changed in the repository after this audit. History was not
+rewritten: every item below changes the current tree only.
+
+| ID | Status | What changed |
+|---|---|---|
+| F-01 | open, for the owner and counsel | the licence question itself is still open. The `fmincon` records, logs and comparison reports were removed from the tree, and so were the figures quoted in the README, the docs and the results summaries (§6.4, §6.5). Three best-known target values that came from `fmincon` reference runs (CATENARY_40, DISPATCH_20, EXPFIT2_NOISY) stay in `bench/corpus/targets_v3`-`v7.json`, because v7 is sealed for round 6 |
+| F-02 | open, for the owner | nothing in the tree can settle it |
+| F-03 | done | trademark and non-affiliation notice in `README.md` (§ Trademarks and independence), `crates/mincon-py/README.md`, the `fmincon` docstring and `NOTICE` |
+| F-04 | done | `crates/mincon/Cargo.toml` description reworded; PyPI summary without "MATLAB-style"; keyword `fmincon` dropped (all from the next release). The exported `fmincon` function and `Options::fmincon_compatible` keep their names, as interoperability use with the F-03 notice |
+| F-05 | done | the three logs were removed; `scripts/scrub_matlab_records.py` cleans any future one |
+| F-06 | done | the records were removed (F-01), and the exit headlines quoted in the friction audit's summaries, `docs/16` and `s7-friction/README.md` removed or paraphrased; CI job `records` fails if such text is committed again. The sealed round-6 worker (`bench/harness/worker_matlab.m`) is unchanged so that its hash still matches `SEAL.md` |
+| F-07 | kept | attributed short quotations |
+| F-08 | partly | `crates/mincon-core/src/error.rs` cites the MathWorks page it paraphrased. The `StepTolerance` and `FunctionTolerance` messages are kept: they share three words with `fmincon`'s, and rewording them would change what `mincon.fmincon` returns |
+| F-09 | done | QDLDL copyright and Apache-2.0 notice in the `ldlt.rs` header, `NOTICE` and `THIRD_PARTY_LICENSES.txt`; full Apache-2.0 text in both `LICENSE-APACHE` files; the Rust standard library's notice in `THIRD_PARTY_LICENSES.txt` (`scripts/build_license_notice.py`) |
+| F-10 | done | `docs/09` licence rule covers GPL, the LGPL SuiteSparse codes (CSparse, LDL, CHOLMOD) and `eiquadprog`, and adds a MathWorks rule; `mincon-qp` states it was written from Goldfarb & Idnani (1983) and Powell (1985), as the owner confirms |
+| F-11 | done | `docs/09` no longer sends readers to IPOPT's source; any EPL file consulted is to be recorded in the spec that uses it |
+| F-12 | done | `bench/corpus/adversarial.py` cites the origin of `BADSTART_DISC` (a comment only: the corpus manifest is unchanged) |
+| F-13 | no change | as recommended |
+| F-14 | done | `docs/09` §6, "Components with no single published source" |
+| F-15 | done | iteration defaults (`options.rs`; `fmincon_compatible()` keeps its cap of 400, now commented as `sqp`'s default), `JacobPattern` (`mincon-diff`), BFGS damping (`bfgs.rs`), `CheckGradients` (`options.rs`, `check.rs`, `mincon/src/lib.rs`), the stale per-row penalty (`mincon-sqp/src/lib.rs`); also §2.1's two statements (`options.rs` bounds in finite differences, `docs/20` Armijo constant) |
+| F-16 | done | `README.md` says "permissive" |
+| privacy | done in the tree | host name and user directory replaced by `<host>` / `<home>` in 341 files under `bench/results`; earlier commits still contain them |

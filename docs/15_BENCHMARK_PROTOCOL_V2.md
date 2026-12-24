@@ -51,11 +51,10 @@ relabelled development and a new final set must be created.
 * **Valid point**: finite, correct length.
 * **Feasible**: independent maximum violation of bounds and rows, in model
   units, `<= 1e-6` (fmincon's and mincon's default constraint tolerance).
-* **Target attained** (primary): feasible and `(f - f*) / max(1, |f*|) <= 1e-4`,
-  where `f*` is the frozen target. `1e-4` is chosen so that fmincon's default
-  `OptimalityTolerance = 1e-6` and mincon's defaults are both compatible (the
-  parity suite showed fmincon-interior-point returning `|f - f*| = 2e-6` at
-  defaults). Accuracy profiles at `1e-2 .. 1e-8` are reported as well.
+* **Target attained** (primary): feasible and `(f - f*) / max(1, |f*|) <=
+  1e-4`, where `f*` is the frozen target. `1e-4` is chosen so that fmincon's
+  default `OptimalityTolerance = 1e-6` and mincon's defaults are both
+  compatible. Accuracy profiles at `1e-2 .. 1e-8` are reported as well.
 * **First-order convergence**: `oracle.assess` recomputes
   `r = grad f + J^T lam - zL + zU` from exact derivatives with the solver's
   multipliers (`kkt_first_order`, requires `|r|_inf <= 1e-6`, correct signs and
@@ -164,7 +163,7 @@ or budgets after the fact.
      objective count. It now evaluates derivatives only when fmincon asks.
 * 2026-09-07 23:20 — harness bug, no protocol change: `worker_matlab.m` crashed
   when fmincon returned an empty `lambda` after the cooperative deadline
-  stopped a run (fmincon-sqp on QUADSPHERE_1000, validation split). The
+  stopped a run. The
   record is now a normal exitflag −1 result with the point returned at the
   deadline; the two affected validation records were re-run before any
   `final` record existed.

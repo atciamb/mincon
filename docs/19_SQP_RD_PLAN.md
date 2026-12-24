@@ -6,26 +6,23 @@ second (`docs/20_SQP_MATHEMATICS.md`), measurements third, code last, and every
 increment judged by the protocol of `docs/15_BENCHMARK_PROTOCOL_V2.md`.
 
 The state this plan starts from is `docs/18_EVIDENCE_MATRIX.md` and
-`docs/16_FAILURE_ATLAS.md`: candidate C4 is at least as reliable as
-`fmincon` at defaults, uses about the same number of evaluations, and is an
-order of magnitude faster in wall time. `fmincon-sqp` and SLSQP still use
-0.6–0.8× the evaluations of any interior-point code on small dense problems,
-and mincon has no SQP.
+`docs/16_FAILURE_ATLAS.md`: SLSQP still uses fewer evaluations than candidate
+C4 on small dense problems, and mincon has no SQP. (The `fmincon` figures in
+this plan were removed in December 2026.)
 
 ---
 
 ## 1. Questions
 
 **Q1 (SQP).** Can a sequential quadratic programming member close the
-small-dense-problem evaluation gap to `fmincon-sqp`/SLSQP without giving up
+small-dense-problem evaluation gap to SLSQP without giving up
 the robustness the interior-point member already has, and does adding it to
 the portfolio raise the combined attainment rate above either member alone?
 
-**Q2 (budget).** `fmincon` stops at 3000 function evaluations by default and
-that cap is where most of its failures on this corpus come from. Does mincon
-need a cap at all? If a budget beyond 3000 buys real solutions, how large a
-budget, and how should the solver tell the user it is making no progress
-instead of silently spending 100 000 evaluations?
+**Q2 (budget).** `fmincon` stops at 3000 function evaluations by default. Does
+mincon need a cap at all? If a budget beyond 3000 buys real solutions, how
+large a budget, and how should the solver tell the user it is making no
+progress instead of silently spending 100 000 evaluations?
 
 **Q3 (basins).** On HS2, HS16, HS20, HS44, HS55 and BADSTART_DISC one solver or
 another finishes at a KKT point that is not the published minimum. Is landing
@@ -34,7 +31,7 @@ problem? Which of these outcomes must be fixed, which are tolerable, and what
 should the solver report when it happens?
 
 **Q4 (stalls).** HS38, HS56, HS63 and ELLIPSOID2_20 cost mincon more
-evaluations than `fmincon-ip` because the adaptive barrier stalls (atlas
+evaluations than they should because the adaptive barrier stalls (atlas
 clusters 8 and 13). Two primal-based fallback rules were tried and rejected as
 neutral overall. Is there a criterion that fires earlier and helps on the
 validation split, or does an SQP member simply make the question moot on
@@ -54,8 +51,6 @@ studies of §4, not their conclusion.
 | solver | attained | attained using > 3000 evaluations | > 15 000 | not attained |
 |---|---|---|---|---|
 | mincon (portfolio, 100 000 cap) | 133 / 143 | 10 | 4 | 10 |
-| fmincon-ip (3000 cap) | 124 / 143 | 3 (all at the cap, 3005–3030) | 0 | 19 |
-| fmincon-sqp (3000 cap) | 124 / 143 | 4 | 1 | 19 |
 | SLSQP (uncapped) | 128 / 143 | 12 | 6 | 15 |
 
 Ten of mincon's attainments needed more than 3000 evaluations, all of them
@@ -66,17 +61,10 @@ POLYQP_100, ELLIPSOID2_200, LQTRAJ_200). Four needed more than 15 000
 CATENARY_40 18 787). At 3000 evaluations mincon would attain 123 instead of
 133; at 15 000 it would attain 129.
 
-`fmincon-ip` hit its cap on 15 problems. On 10 of them mincon attained with a
-larger budget; on 3 (CHAINROSEN_BOX_200, ELLIPSOID_500, PORTFOLIO_100) mincon
-also failed, and on 2 (QUADSPHERE2_300, PORTFOLIO_100) `fmincon-sqp` or nobody
-attained. Track C (exact derivatives) shows why: the same problems take
-`fmincon-ip` 10–1800 gradient evaluations, so the cap is a finite-difference
-artefact (n + 1 evaluations per gradient), not a difficulty of the problems.
-
-The question mincon has to answer is different from fmincon's: with an
-adaptive budget, how does it know the difference between CHAINROSEN_EQ_200
-(305 iterations, then attained) and CHAINROSEN_BOX_200 (492 iterations,
-100 020 evaluations, f = 128.9, not attained)?
+The question mincon has to answer is: with an adaptive budget, how does it
+know the difference between CHAINROSEN_EQ_200 (305 iterations, then attained)
+and CHAINROSEN_BOX_200 (492 iterations, 100 020 evaluations, f = 128.9, not
+attained)?
 
 ### 2.2 The basins
 
@@ -84,13 +72,12 @@ mincon's ten non-attainments split into three groups.
 
 * **Different KKT point, feasible, oracle confirms first-order conditions
   (or the recovered multipliers do):** HS55 (f = 6.667 vs 6.333; rank-deficient
-  equality constraints), HS20 (f = 40.199 vs 38.199; every solver in the
-  comparison lands here), HS108 (f = −0.675 vs −0.866; `fmincon-ip` lands at
-  the same point), HS25 (f = 32.835 at the start; the gradient at x0 is
-  numerically zero and `fmincon-ip` also stops after 0 iterations).
+  equality constraints), HS20 (f = 40.199 vs 38.199; SLSQP lands
+  here too), HS108 (f = −0.675 vs −0.866), HS25 (f = 32.835 at the start; the
+  gradient at x0 is numerically zero).
 * **Different point where the oracle does not confirm first-order
   conditions:** HS16 (f = 3.982 vs 0.25), BADSTART_DISC (f = 6.375 vs 0.0457),
-  UNITS (f = 5.009 vs 0.5; `fmincon-ip` 5.107). These need second-order and
+  UNITS (f = 5.009 vs 0.5). These need second-order and
   active-set diagnosis before they can be called "legitimate local minima" —
   the atlas currently asserts that on the basis of first-order checks with
   hand-computed multipliers, and for these three that assertion is not yet
@@ -99,25 +86,14 @@ mincon's ten non-attainments split into three groups.
   QUADSPHERE2_300 (the last stopped `Optimal` at f = 0.03845 vs 0.03777,
   a 1.8e-3 relative gap: accuracy, not basin).
 
-`fmincon-ip`'s non-attainments that are not the cap: HS2 (f = 4.94 vs 0.05,
-basin), HS13 and RANKLOSS_JAC (degenerate: stopped at the tolerance), HS20,
-HS55, HS108, HS25 (shared with mincon), UNITS.
-
 ### 2.3 Where SQP should pay
 
-Track-A evaluations on problems every solver attains, geometric means over
-the development split: `fmincon-sqp` 0.6–0.75× the interior-point codes, SLSQP
-similar (`docs/18_EVIDENCE_MATRIX.md`). The mechanism, from the traces: an SQP
-step needs one gradient per iteration and converges in fewer iterations on
-problems with few active constraints because it does not have to drive a
-barrier parameter to zero; an interior-point method spends its first
-iterations centring and its last iterations shrinking `mu`.
-
-Where SQP does not pay, also from the records: `fmincon-sqp` fails
-CHAINROSEN_EQ_50/200, CHAINROSEN_BOX_50, CATENARY_40, ELLIPSOID2_200 under its
-cap, attains QUADSPHERE2_300 where mincon does not, and its 400-iteration
-default cap (`MaxIterations`) is what stops it on several large problems in
-track C.
+On problems every solver attains, SLSQP needs fewer track-A evaluations than
+the interior-point codes. The mechanism, from the traces: an SQP step needs
+one gradient per iteration and converges in fewer iterations on problems with
+few active constraints because it does not have to drive a barrier parameter
+to zero; an interior-point method spends its first iterations centring and its
+last iterations shrinking `mu`.
 
 ---
 
@@ -144,7 +120,7 @@ failures at least 5× earlier. Falsified if any current attainment is lost.
 **H4** *(resolved September 11 — `bench/results/r3-basins/README.md`: HS2, HS16, HS20, HS55, HS108 are strict local minima; BADSTART_DISC is defect D9; UNITS is scaling-degenerate; HS33 is a saddle for the SQP codes)*. For HS16, BADSTART_DISC and UNITS the returned points satisfy
 second-order sufficient conditions (or are degenerate KKT points the problem
 admits), so they are legitimate local minima and not solver defects; for HS2
-`fmincon-ip`'s point is likewise legitimate. Falsified if the corpus Hessian
+the point SLSQP returns is likewise legitimate. Falsified if the corpus Hessian
 of the Lagrangian shows a direction of negative curvature in the critical
 cone, or the point is not a KKT point at all.
 
@@ -196,7 +172,7 @@ series; design a stall statistic; measure its earliest firing time on the
 attained records (must never fire before attainment) and on the budget
 failures (should fire early). Also run `fmincon-ip` with
 `MaxFunctionEvaluations = 15 000` and `= 100 000` on the 15 problems where it
-hit the cap, so the cap question is answered for the competitor as well as for
+hit the cap, so the cap question is answered for `fmincon` as well as for
 mincon (a diagnostic track, clearly labelled as non-default). Output:
 `bench/results/r4-budget/`.
 
@@ -301,9 +277,9 @@ Each step is small enough to report on before the next begins.
 |---|---|---|
 | G1 SQP member alone, dev | met: 134/143 vs 135/143 for the IP member; evaluations 0.78× [0.70, 0.86], 0.72× on n ≤ 5 | `bench/results/abl-sqp1` |
 | G2 portfolio, validation | met on development material: 137/143 vs 135 and 134 for the members alone; 0.775× [0.71, 0.84] the previous candidate | `bench/results/abl-sqp2` |
-| G3 budget policy | H3 falsified; policy = no default cap + progress verdict; D10 fixed (INFEASIBLE_NL 9784 → 105 evaluations); fmincon at 15k/100k attains 9/13 of its 17 cap-ended problems vs mincon's 14 | `bench/results/r4-budget` |
+| G3 budget policy | H3 falsified; policy = no default cap + progress verdict; D10 fixed (INFEASIBLE_NL 9784 → 105 evaluations) | `bench/results/r4-budget` |
 | G4 basins | every non-attainment classified; D9 found and fixed (+1 attained, 1.014× evaluations); HS33 saddle handled in SQP | `bench/results/r3-basins`, `abl-i0` |
-| G5 round-3 held-out | 12/12 vs fmincon-ip 10/12 and fmincon-sqp 12/12; evaluations 0.81 [0.53, 1.05] vs ip, 1.13 [0.97, 1.38] vs sqp; wall 0.077 / 0.35; contract intervals not met at n = 12 | `bench/results/s6v3-final3`, `s6v3-timing` |
+| G5 round-3 held-out | 12/12 attained; contract intervals not met at n = 12 | `bench/results/s6v3-final3`, `s6v3-timing` |
 
 Hypotheses: H1 confirmed (0.78×, interval excludes 1); H2 confirmed on
 development material; H3 falsified; H4 resolved (strict local minima except

@@ -459,7 +459,7 @@ Theorem 14.3.1 in *Practical Methods*). The quantity
 test:
 
 ```
-φ_ρ(x_k + α d) ≤ φ_ρ(x_k) − η α Δm,      η = 1e-4 (fmincon-like) … 0.1,          (5.2)
+φ_ρ(x_k + α d) ≤ φ_ρ(x_k) − η α Δm,      η = 1e-4 (textbook, N&W §3.1) … 0.1,    (5.2)
 ```
 
 with backtracking `α ← α/2` (or a safeguarded quadratic interpolation) from
@@ -592,12 +592,9 @@ Verified against the MathWorks pages on the date above (MW):
   `sqp` "for speed on small-to-medium problems"; `sqp` cannot use sparse data
   or large-scale structure.
 
-Consequence for the benchmark records: `fmincon-sqp` at defaults is capped at
-`100·n` evaluations — 200 evaluations on a two-variable problem, 5000 at
-n = 50, 20 000 at n = 200 — and 400 iterations. Both caps are visible in the
-records (CHAINROSEN_BOX_50 stopped at 5014, CHAINROSEN_EQ_200 and
-ELLIPSOID2_200 at 20 038 and 20 102, ELLIPSOID_500 at 400 iterations in track
-C). The evaluation-cap study of the plan must count them as well.
+So `fmincon-sqp` at defaults is capped at `100·n` evaluations — 200
+evaluations on a two-variable problem, 5000 at n = 50, 20 000 at n = 200 — and
+400 iterations.
 
 ---
 
@@ -770,7 +767,7 @@ once before classifying the point (vertex problems went from `Acceptable` to
 
 **11.6 Second-order probe and saddle escape (HS33, HS25).** With a
 positive-definite `B` the QP cannot see negative curvature, so SQP converges
-happily to saddle points — `fmincon`'s `sqp` and SLSQP both stop at f = −4 on
+happily to saddle points — SLSQP stops at f = −4 on
 HS33 (the basin study, `bench/results/r3-basins`). At a KKT candidate with a
 null space of dimension `k ≤ 6` (strongly active gradients removed, Gram–
 Schmidt), the Lagrangian `f + λᵀc` is probed by second differences along an
@@ -782,7 +779,7 @@ active constraints), each trial followed by one Newton restoration step onto
 the strongly active constraints — moving along the tangent alone bends off
 the active surface and the penalty swamps the second-order decrease, the
 Maratos effect in another guise. HS33 now reaches −4.5858 and HS25 (gradient
-10⁻⁸ at x₀, every other solver stops there) reaches its minimum. The probe
+10⁻⁸ at x₀, SLSQP stops there) reaches its minimum. The probe
 costs 2–42 evaluations once per candidate and is skipped for `k > 6` with a
 note that second-order conditions were not verified.
 

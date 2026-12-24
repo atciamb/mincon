@@ -14,13 +14,13 @@ code looks finished.
 The thesis of the original mission ("beats `fmincon` on plug-and-play
 robustness") cannot be proved at the sample sizes a sealed round affords: the
 paired family-bootstrap intervals on eleven to thirteen problems have touched
-zero in every round. The honest reading of five rounds is *not worse than
-`fmincon` at defaults, never lying, more expensive than SciPy SLSQP*. So 1.0
+zero in every round. The honest reading of five rounds is *never lying, more
+expensive than SciPy SLSQP*. So 1.0
 is defined by gates that can be met and measured.
 
 | # | gate | standing (September 18, 2026, after Phases A to C) |
 |---|---|---|
-| G1 | **Reliability.** Two consecutive fresh sealed rounds of at least 20 problems in at least 10 families each; track-A attainment at least that of both `fmincon` algorithms; zero false certificates; every miss carrying a diagnosis in `notes` | rounds 3 and 5 meet the attainment half at 12-13 problems; no round has had 20 |
+| G1 | **Reliability.** Two consecutive fresh sealed rounds of at least 20 problems in at least 10 families each; track-A attainment at least that of both `fmincon` algorithms; zero false certificates; every miss carrying a diagnosis in `notes` | no round has had 20 problems |
 | G2 | **Friction.** Every friction-audit problem attained or refused with an actionable message; the exit message names the limit that bound; every quadratic-probe decision in `notes`; no option that does not do what its name says | 14/15 (`bench/results/s7-friction-d`; the one non-attainment is `wrong_gradient`, which mincon refuses with the offending component named, the outcome this gate asks for); items 20c and 20e of `docs/17` closed and the options of `docs/14` re-audited in Phase B; `UseParallel` does what its name says since Phase C |
 | G3 | **Instrument.** The benchmark oracle evaluates its first-order test on every record | met since Phase B: the worker passes bound multipliers on bounds-only problems (`docs/22` section 7.16); records scored before that keep their NaN |
 | G4 | **Public surface.** Packaged README accurate; the `fmincon` facade and `minimize` frozen; 0.2.0 on PyPI through `publish.yml` and a Trusted Publisher; wheels for Windows, Linux and macOS; CI green on every push | README rewritten and CI repaired September 18; no Trusted Publisher yet; `publish.yml` builds Windows and Linux only |
@@ -53,7 +53,7 @@ mixed exact/finite-difference Jacobian (a linear row's exact Jacobian is used on
 block supplies one). The friction audit gained `heatflux_design` and stands at 14/15; the
 corpus check `bench/results/abl-b1` changed nothing. One finding goes to Phase D as a fourth
 candidate: the SQP member stops at a step-tolerance point next to a degenerate vertex with
-many active rows and the interior-point member finishes at 4x fmincon-sqp's cost.
+many active rows and the interior-point member finishes, at 477 evaluations.
 
 1. The oracle's bounds-only blind spot (G3): pass or recover bound multipliers
    so the first-order test is always evaluated. Settle first why 149 of the
@@ -126,7 +126,7 @@ the form that survived changes sixteen corpus records, none in status or attainm
 fewer evaluations (`abl-phased45b`). Candidate 5, `saddle_step='linearized'`, caps the first trial
 step off a saddle by the distance to the inactive rows; it changes no corpus record
 (`abl-phased45c`) and takes the heat-flux design from 104 evaluations to 87. Together:
-`heatflux_design` 477 to 87 (`fmincon-sqp` 120), `noisy_simulator` 202 to 89, friction audit 14/15
+`heatflux_design` 477 to 87, `noisy_simulator` 202 to 89, friction audit 14/15
 with every other record identical (`bench/results/s7-friction-d`).
 
 Candidates 1 to 3 (`docs/22` section 7.19, `bench/results/abl-phased123`, one run with its own
@@ -167,7 +167,7 @@ the post-1.0 list.
    low-rank-plus-diagonal Hessian build (`docs/22` sections 7.12-7.13).
 4. The SQP member on a degenerate vertex with many active rows
    (`heatflux_design`: a `StepTolerance` stop 2.1e-5 above the optimum, then
-   the interior-point member at 4x `fmincon-sqp`'s cost; `docs/22` section
+   the interior-point member at 477 evaluations; `docs/22` section
    7.16), and whether a step-tolerance point that close is usable to the
    portfolio.
 5. The SQP member's step off a saddle point (`docs/22` section 7.17): the
@@ -207,7 +207,9 @@ discriminating family was a friction problem with the seed changed
 
 Then: MATLAB equivalence, targets v7, seal with hashes, the run on both tracks
 with all seven solvers, timing with three repeats, the adversarial pass,
-`docs/17` items, the README status block. Negative results are results.
+`docs/17` items, the README status block. Negative results are results. The
+`fmincon` arms are not published (December 2026): the public report covers
+mincon and SciPy, and says nothing about the `fmincon` half of G1.
 
 Standing (September 18): **designed and sealed, not yet scored.**
 `bench/corpus/heldout6.py` holds 23 problems in 11 families (expspec, loggas,

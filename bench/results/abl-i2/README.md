@@ -5,8 +5,7 @@ constraint violation cannot be reduced with the QP step bound lifted; when it ca
 reset, the penalty raised to what the merit function needs for that step, and the iteration
 retried (at most three times, then `NumericalFailure` with a message that says the step was
 rejected and that this is not an infeasibility diagnosis). Mechanism and the record that found
-it: `bench/results/s7-friction` (bad_scaling under the SQP member, also fmincon-sqp's failure
-there), atlas cluster 20.
+it: `bench/results/s7-friction` (bad_scaling under the SQP member), atlas cluster 20.
 
 Run: track A, all 172 corpus problems **including the three diagnostic ones** (INFEASIBLE_LIN,
 INFEASIBLE_NL, UNBOUNDED_PAR, whose correct outcome is the diagnosis I2 must not lose),

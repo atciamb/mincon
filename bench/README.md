@@ -6,7 +6,7 @@ Three tiers, each answering a different question.
 |---|---|---|---|
 | **1. Unit + testset** | `cargo test`, `cargo run -p mincon-ip --example run_testset`, `cargo run -p mincon --example run_testset_portfolio -- auto` | every commit, seconds | Is the algorithm still correct? Did it start lying? |
 | **2. Benchmark** | `runner.py --set constrained-small` | every PR, minutes | Did robustness or cost regress? |
-| **3. Full CUTEst** | `runner.py --set all --solvers all` | nightly, hours | Are we beating `fmincon` yet? |
+| **3. Full CUTEst** | `runner.py --set all --solvers all` | nightly, hours | How do we do on problems we didn't pick? |
 
 Tier 1 is the inner loop and lives in Rust. Tiers 2 and 3 live here.
 
@@ -93,13 +93,25 @@ feature.
 ## Comparing against fmincon
 
 `fmincon` needs a MATLAB licence, so it cannot run in CI. `bench/matlab/fmincon_baseline.m`
-generates its results in the same JSONL schema; commit the output and
-`profiles.py` will treat `fmincon` as one more solver.
+writes its results in the same JSONL schema, and `profiles.py` treats `fmincon`
+as one more solver.
+
+**Keep the output local.** We don't publish `fmincon` results here any more.
+Check that your MATLAB licence allows this kind of benchmark before you run one
+(`docs/IP_AUDIT.md`, F-01).
+
+Before committing mincon or SciPy records, run
+
+    python scripts/scrub_matlab_records.py bench/results
+
+It swaps the machine and user names for `<host>` and `<home>`, and drops any
+MATLAB messages, warnings and stack traces. No numbers change. CI fails if
+MATLAB's text gets committed.
 
 The fairness rules are written at the top of that file and are worth repeating:
 **no gradients supplied to anyone**, default options otherwise, and the success
 criterion applied afterwards by the harness. The plug-and-play case is where
-`fmincon` is strongest and it is the case we claim to beat; comparing against a
+`fmincon` is strongest and it is the case that matters; comparing against a
 hand-tuned `fmincon` would be worthless.
 
 ### The number to beat

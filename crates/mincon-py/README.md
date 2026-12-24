@@ -7,6 +7,8 @@ scaling and solver configuration have automatic defaults.
 **Experimental release.** This is research software under active
 development, not a completed or proven superior replacement for MATLAB's
 `fmincon`. It computes local solutions; it does not guarantee global minima.
+mincon is independent of, and not endorsed by, The MathWorks, Inc.
+([Trademarks](#trademarks)).
 
 ## Install
 
@@ -20,7 +22,7 @@ NumPy is installed automatically. On platforms without a matching wheel, pip
 builds from source and requires Rust 1.83 or newer and a C/C++ toolchain.
 What changed since 0.1.0 is in the repository's `CHANGELOG.md`.
 
-## Familiar fmincon inputs
+## How to call it
 
 ```python
 from mincon import fmincon
@@ -36,19 +38,47 @@ print(result.fun)     # approximately 0.5
 print(result.success, result.message)
 ```
 
-No gradients, Hessians, algorithm selection or tolerance settings are required.
-Optional constraint arguments use MATLAB's conventions:
+Only `fun` and `x0` are required. Here is a call that uses most of the rest:
 
-| Argument | Meaning |
+```python
+def cost(x):
+    return (x[0] - 3)**2 + (x[1] - 2)**2
+
+def rules(x):
+    c = [x[0]**2 + x[1]**2 - 4]    # stay inside a circle of radius 2
+    ceq = []                       # no equality rules
+    return c, ceq
+
+result = fmincon(
+    cost,                          # what to minimize
+    [0.5, 0.5],                    # where to start
+    A=[[1, 2]], b=[3],             # x[0] + 2*x[1] <= 3
+    lb=0, ub=[2, 2],               # 0 <= x <= 2
+    nonlcon=rules,
+    options={"maxiter": 500},
+)
+print(result.x)       # approximately [1.927, 0.537]
+```
+
+| Argument | What it does |
 |---|---|
-| `A`, `b` | `A @ x <= b` |
-| `Aeq`, `beq` | `Aeq @ x == beq` |
-| `lb`, `ub` | Lower/upper bounds, scalars or vectors |
-| `nonlcon` | Returns `(c, ceq)` with `c <= 0`, `ceq == 0`; use `[]` for an absent component. May instead return `(c, ceq, Jc, Jceq)` with the Jacobians as `(rows, n)` arrays, or pass `nonlcon_jac` separately |
+| `fun` | The function to minimize. Takes the point `x` as an array and returns one number |
+| `x0` | The starting point. Its length sets the number of variables |
+| `A`, `b` | Linear limits: `A @ x <= b`, one row per limit |
+| `Aeq`, `beq` | Linear equalities: `Aeq @ x == beq` |
+| `lb`, `ub` | Lower and upper bounds, one number for all variables or one each |
+| `nonlcon` | Nonlinear rules. Returns `(c, ceq)`: every `c` must end up `<= 0` and every `ceq` must equal `0`; use `[]` for a part you don't have. May instead return `(c, ceq, Jc, Jceq)` with the Jacobians as `(rows, n)` arrays, or pass `nonlcon_jac` separately |
+| `options` | Settings such as `{"maxiter": 500}`; everything has a default |
 
-For example, `fmincon(fun, x0, A=[[1, 1]], b=[1], lb=0)` uses only linear
-constraints and bounds. The result is a Python object, not MATLAB's output
-tuple. `result.multipliers` groups multipliers with MATLAB's signs, readable
+| Result | What it holds |
+|---|---|
+| `result.x`, `result.fun` | The point found, and the value of `fun` there |
+| `result.success`, `result.message` | Whether the point passed the optimality and constraint checks, and why the solver stopped |
+| `result.maxcv` | The largest constraint violation at `result.x` |
+
+No gradients, Hessians, algorithm selection or tolerance settings are required.
+`result.multipliers` groups the multipliers by constraint type (zero or positive
+for inequalities and bounds), readable
 as `result.multipliers["eqlin"]` or `result.multipliers.eqlin`. Options use
 Python names such as `options={"maxiter": 500}`; MATLAB's names are accepted
 as aliases where an equivalent exists (`MaxIterations`,
@@ -220,16 +250,23 @@ under finite differences) are not implemented.
 The local development gate is 56/56 fixture outcomes through the default
 portfolio (53 strict `Optimal` returns; passes also include accurate points
 with non-success statuses and expected infeasible or unbounded diagnostics),
-205 Rust tests and 57 Python tests. The measured standing against `fmincon`
-and SciPy on a 185-problem corpus, including where they win, is in the
-repository README and `docs/17_CLAIM_AUDIT.md`. Those sealed comparisons
-(rounds 1 to 5) were run on earlier candidates: the defaults added since
-round 5 are ablated on the development corpus and not yet qualified on a
-held-out round. A sixth sealed round measures this release, and its report
-goes to the repository whatever it finds.
+205 Rust tests and 57 Python tests. The measured standing against SciPy on a
+185-problem corpus, including where it wins, is in the repository README and
+`docs/17_CLAIM_AUDIT.md`. Those sealed comparisons (rounds 1 to 5) were run
+on earlier candidates: the defaults added since round 5 are ablated on the
+development corpus and not yet qualified on a held-out round. A sixth sealed
+round measures this release, and its report goes to the repository whatever
+it finds.
 
 ## License
 
-MIT OR Apache-2.0. Rust dependency notices are included in the installed
-package as `THIRD_PARTY_LICENSES.txt`. Source is included in the source
-distribution; no MATLAB installation or license is required.
+MIT OR Apache-2.0. The notices for the Rust dependencies and for the QDLDL
+code we adapted are in the installed package as `THIRD_PARTY_LICENSES.txt`. Source is included in the source distribution; no
+MATLAB installation or license is required.
+
+## Trademarks
+
+MATLAB is a registered trademark of The MathWorks, Inc., and `fmincon` is part
+of their Optimization Toolbox. mincon is its own project: not affiliated with,
+sponsored by or endorsed by MathWorks, and with no MathWorks code in it. The
+names only say what the interface is compatible with.

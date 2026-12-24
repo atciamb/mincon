@@ -2,22 +2,6 @@
  "n_problems": 13,
  "duplicates_overwritten": 0,
  "solvers": {
-  "fmincon-interior-point": {
-   "attained": 13,
-   "scorable": 13,
-   "kkt": 9,
-   "kkt_recovered": 4,
-   "not_ok": 0,
-   "n": 13
-  },
-  "fmincon-sqp": {
-   "attained": 13,
-   "scorable": 13,
-   "kkt": 9,
-   "kkt_recovered": 10,
-   "not_ok": 0,
-   "n": 13
-  },
   "mincon": {
    "attained": 13,
    "scorable": 13,
@@ -60,40 +44,6 @@
   }
  },
  "paired": {
-  "fmincon-interior-point": {
-   "both": 13,
-   "only_solver": 0,
-   "only_baseline": 0,
-   "neither": 0,
-   "diff_pp": 0.0,
-   "diff_ci": [
-    0.0,
-    0.0
-   ],
-   "geo_mean_ratio": 1.7662366901866264,
-   "ratio_ci": [
-    0.8478542704367698,
-    4.752787370488321
-   ],
-   "n_common": 13
-  },
-  "fmincon-sqp": {
-   "both": 13,
-   "only_solver": 0,
-   "only_baseline": 0,
-   "neither": 0,
-   "diff_pp": 0.0,
-   "diff_ci": [
-    0.0,
-    0.0
-   ],
-   "geo_mean_ratio": 1.2797136779666152,
-   "ratio_ci": [
-    0.6703933051484179,
-    3.444109821610365
-   ],
-   "n_common": 13
-  },
   "mincon-ip": {
    "both": 12,
    "only_solver": 0,

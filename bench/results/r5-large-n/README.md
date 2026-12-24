@@ -2,7 +2,7 @@
 
 Question (open item 1 after round 3): why do both mincon members need
 150–500 iterations on the corpus' large problems where a Newton-type method
-would need 10–50, and where `fmincon-ip` needs 45–92? Every record here is
+would need 10–50? Every record here is
 candidate C6 (the round-3 build) run with `worker_python.py --trace` on the
 benchmark laptop; the problems are development material (`final3` was
 relabelled after round 3). Nothing was changed in the solver for this study.
@@ -26,11 +26,9 @@ relabelled after round 3). Nothing was changed in the solver for this study.
 | CHAINROSEN_BOX_200 (200) | mincon-ip A | 496 | 100 150 | MaxReached (steady progress) | 448 full steps, f 190 → 90.6 linearly in the last 450 iterations |
 | ELLIPSOID_500 (500) | mincon-ip A | 196 | 100 200 | MaxReached (steady progress) | α ≤ 1/16 for the last 100 iterations, violation 0.85 |
 
-Reference points from round 3 (`../s6v3-final3`): on MAXENT_200 `fmincon-ip`
-needs 92 iterations with exact gradients and about 45 with finite
-differences and a raised cap (18 137 evaluations, `../r4-budget/fmincon-caps`);
-`fmincon-sqp` 220 (C); SLSQP 125 (C). All of them are dense quasi-Newton codes
-too, so the gap is not "dense BFGS at large n" as such.
+Reference point from round 3 (`../s6v3-final3`): on MAXENT_200 SLSQP needs 125
+iterations (C). It is a dense quasi-Newton code too, so the gap is not "dense
+BFGS at large n" as such.
 
 ## Mechanism
 

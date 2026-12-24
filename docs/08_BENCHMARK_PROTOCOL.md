@@ -11,7 +11,7 @@ what makes a number publishable.
 |---|---|---|---|
 | 1 | `cargo test --workspace` + `cargo run --release -p mincon-ip --example run_testset` | every commit | Is it still correct? Did it start lying? |
 | 2 | `python bench/runner.py --set constrained-small --solvers mincon scipy-slsqp scipy-trust-constr` | every PR | Did robustness or cost regress? |
-| 3 | `python bench/runner.py --set all --solvers all` | nightly / pre-release | Are we beating `fmincon` yet? |
+| 3 | `python bench/runner.py --set all --solvers all` | nightly / pre-release | How do we do on problems we didn't pick? |
 
 Tier 1 must stay under a minute or it stops being run.
 
@@ -87,13 +87,14 @@ reproducible is an anecdote.
 ## 6. Comparing against `fmincon`
 
 `fmincon` needs a MATLAB licence and cannot run in CI.
-`bench/matlab/fmincon_baseline.m` emits the same JSONL schema; commit the
-output and `profiles.py` treats `fmincon` as one more solver.
+`bench/matlab/fmincon_baseline.m` emits the same JSONL schema and `profiles.py`
+treats `fmincon` as one more solver. Keep the output local: `fmincon` results
+are not published here.
 
 **Fairness rules, non-negotiable:**
 
 1. **No gradients supplied to anyone.** Plug-and-play is where `fmincon` is
-   strongest and the case we claim to beat.
+   strongest and the case that matters.
 2. Default options otherwise, except a common time limit.
 3. Success judged afterwards, by the harness.
 4. Record the MATLAB version — `fmincon` changes between releases.

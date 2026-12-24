@@ -17,9 +17,7 @@ reset whenever `mu` changes (as the monotone code already did).
 the asymptotic stationary point at x2 ≈ 7e12), evaluations **0.93× [0.85,
 0.98]**, median iterations 11 vs 12, fallback to monotone in 25 of 82 runs.
 Regressions: HS100 (3.2×, 57 iterations, `Acceptable`), HS38 (1.6×), HS32
-(1.35×). Combined with C1 the expected track-A ratio against
-fmincon-interior-point is about 1.04; the Windows re-run in `s4-c2-dev`
-measures it directly.
+(1.35×).
 
 ## Portfolio policy (D5)
 

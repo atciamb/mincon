@@ -3,8 +3,33 @@
 Versions follow semantic versioning; before 1.0 a minor version may change
 defaults. Every default below went behind an option first and was kept only
 after an ablation on the whole development corpus (`docs/22`, `docs/23`). What
-is measured against `fmincon` and SciPy, including where they win, is in
-`README.md` and `docs/17_CLAIM_AUDIT.md`.
+is measured against SciPy, including where it wins, is in `README.md` and
+`docs/17_CLAIM_AUDIT.md`.
+
+## Unreleased
+
+Licence and trademark clean-up after `docs/IP_AUDIT.md`. No behaviour changed:
+`mincon.fmincon` takes the same arguments and returns the same results and
+messages as in 0.2.0. Round 6 still measures the wheel sealed for it
+(`d57902fa79492531`).
+
+* Both READMEs, the `fmincon` docstring and a new `NOTICE` say that MATLAB is a
+  MathWorks trademark and that mincon is independent.
+* QDLDL is credited where we adapted its code
+  (`crates/mincon-linalg/src/ldlt.rs`), in `NOTICE` and in the wheel.
+* `LICENSE-APACHE` is the full licence text, and the wheel's notices now cover
+  the Rust standard library.
+* The `mincon` crate's description no longer calls it an answer to `fmincon`,
+  and the PyPI summary and keywords drop "MATLAB-style" and `fmincon`. The PyPI
+  README shows how to call the function and what each argument does.
+* Fixed comments that got `fmincon` wrong, and added missing citations
+  (`docs/09`).
+* The `fmincon` benchmark results are gone from `bench/results`, and so are the
+  numbers taken from them in the README, the docs and the reports. mincon makes
+  no performance claim against `fmincon`. The scripts that run it are still
+  there. mincon's and SciPy's records are unchanged.
+* The remaining records no longer contain our machine and user names, and CI
+  fails if MATLAB's messages get committed (`scripts/scrub_matlab_records.py`).
 
 ## 0.2.0 (September 18, 2026)
 

@@ -25,8 +25,5 @@ keep it. ELLIPSOID2_200 is unchanged (its first step is not cut; the
 pathology there is the Lagrangian curvature, not the objective scale — atlas
 #15 stays open).
 
-Against fmincon-interior-point on the 130 problems that have Windows records:
-1.05× [0.82, 1.07] (C4: 1.06 [0.90, 1.08]); the large-n wins are on problems
-fmincon does not attain, so they do not enter the common-problem ratio.
 Fixture gate: 55/55, 51 strict Optimal; the 55 tiny fixtures cost 4% more
 evaluations in total (4028 vs 3876), the corpus 6% less.

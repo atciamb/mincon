@@ -15,16 +15,16 @@ Given a problem written with fmincon's minimal inputs (an objective, a start, an
 certified answer on the first try more often than fmincon and SciPy, never certify a wrong
 point, tell the user what to do when it cannot, and let the user see and steer the run without
 learning options? The baseline study S-D (`bench/results/s7-friction`) answers the first part
-for fourteen realistic problems: mincon 12/14 first-try attainment against fmincon-interior-point
-11, fmincon-sqp 11, SLSQP 10, trust-constr 11, with one false certificate of its own.
+for fourteen realistic problems: mincon 12/14 first-try attainment against SLSQP 10 and
+trust-constr 11, with one false certificate of its own.
 
 ## 2. Mechanisms, from the records
 
 | # | record | what happens | mechanism |
 |---|---|---|---|
 | M1 | `s7-friction` bad_scaling, mincon exit `Optimal` at f = 120.7 (reference 0.169), exact derivatives too | the interior-point member's start push moves x1 from 1e-6 to 1e-2 (push floor 1); the objective scale factor is taken there (gradient 2e10, factor 5e-9); scaled complementarity then lets the bound x1 >= 1e-9 count as active at distance 1.2e-5 with multiplier 8e6, which balances the gradient, so the scaled KKT test and the D9 relative-stationarity guard both pass | the scale factor is chosen where the solver put the iterate, not where the problem lives, and the D9 rescale fires only when relative stationarity is bad, which a balanced bound multiplier hides (defect **D11**, atlas cluster 19) |
-| M2 | same problem, SQP member exit `LocallyInfeasible` at x0 (violation 4); fmincon-sqp does the same | the QP step satisfies the linearised row exactly (v_lin = 0); the unit initial quasi-Newton model predicts an objective change of 8e-12 against a true change of 16 (curvature 2e12 in x1); the merit line search rejects the step four times; the exit logic then reads a rejected step as "the elastic QP step vanished" | an infeasibility diagnosis is made without the linearisation being infeasible; a rejected step with v_lin = 0 is a curvature failure, not a stationary point of the violation (defect **D12**, cluster 20) |
-| M3 | wrong_gradient: mincon exit 2 "Local minimum possible. Step size below tolerance", the other four solvers report success at wrong points | the user's gradient has a sign error in one component; every member's line search fails and the run stops with an honest but uninformative message | nothing compares the supplied gradient with the model; fmincon's `CheckGradients` is off by default and stops the run when on |
+| M2 | same problem, SQP member exit `LocallyInfeasible` at x0 (violation 4) | the QP step satisfies the linearised row exactly (v_lin = 0); the unit initial quasi-Newton model predicts an objective change of 8e-12 against a true change of 16 (curvature 2e12 in x1); the merit line search rejects the step four times; the exit logic then reads a rejected step as "the elastic QP step vanished" | an infeasibility diagnosis is made without the linearisation being infeasible; a rejected step with v_lin = 0 is a curvature failure, not a stationary point of the violation (defect **D12**, cluster 20) |
+| M3 | wrong_gradient: mincon exit 2 "Local minimum possible. Step size below tolerance", SLSQP and trust-constr report success at wrong points | the user's gradient has a sign error in one component; every member's line search fails and the run stops with an honest but uninformative message | nothing compares the supplied gradient with the model; fmincon's `CheckGradients` is off by default and stops the run when on |
 | M4 | box_lsq (n = 50 bound-constrained least squares): mincon 166 interior-point iterations, 8595 evaluations; SLSQP 63 iterations, 3213; round 4 OBSTACLE_500 198 iterations at 501 evaluations each, COVQP_120 65 SQP iterations vs SLSQP 12 | on a convex QP the barrier path and the damped quasi-Newton QP both converge linearly toward the active set; an active-set method with the true Hessian identifies it in a few dozen changes | the portfolio routes on n only (`SQP_FIRST_MAX_N = 20`); nothing detects that the objective is quadratic or that every row is linear, although the Jacobian probe already sees linear rows |
 | M5 | `s7-friction` §3: iteration display prints after the solve; no callback; no `maxtime` stop from the user's side; no `resume`; the facade has no `method=`; `hess=` not exposed although both members take an exact Hessian | the engine runs without the GIL and has no per-iteration hook; the Python binding sets `Capabilities.hessian = false` | API surface, not solver behaviour |
 | M6 | round 4 COVQP_300 stopped at the 60 s harness limit 3e-4 short with FD gradients costing 301 evaluations each | a second call starts from scratch: no warm start of x, multipliers and the quasi-Newton matrix | no resume path in the API |
@@ -158,7 +158,7 @@ cannot fall there is `LocallyInfeasible` a diagnosis; otherwise the bound is res
 raised to what the merit needs (uncapped, since the step reaches the linearised feasible set)
 and the iteration retried, at most three times, then `NumericalFailure` with a message saying
 the step was rejected. On bad_scaling the SQP member then converges in 9 iterations to the
-row-constrained point f = 16.44, the same first-order point fmincon-interior-point certifies
+row-constrained point f = 16.44
 (oracle: KKT, relative stationarity 2e-12), which the friction table marks `k`, not `!`.
 Fixtures: `TORTURE_INFEASIBLE` and the INFEASIBLE_* diagnostics unchanged (sqp 55/56, HS13
 only). Whole-corpus ablation `abl-i2` (with the diagnostic problems included, 172): portfolio
@@ -731,8 +731,6 @@ and Python definitions agree at x0 to 3.6e-11 over 30 records.
 | solver | attained | evaluations on heat-flux | note |
 |---|---|---:|---|
 | mincon (`fmincon` facade, defaults) | 14/15 | 477 | the SQP member stopped at `StepTolerance`, f = -47.45625 (gap 2.1e-5, inside the audit's 1e-4 bar but not "usable" for the portfolio), and `ip-default` finished it in 16 iterations and 5.9 s (0.37 s an iteration on 1384 dense rows); the returned point is the reference to 5e-8 |
-| fmincon-sqp | 12/15 | 120 | a different vertex of the same objective (gap 0, x_err 0.018) |
-| fmincon-interior-point | 12/15 | 382 | as above (gap 1.7e-7) |
 | SciPy SLSQP | 11/15 | 40 | gap 2.1e-5 |
 | SciPy trust-constr | 12/15 | 620 | gap 2.3e-6 |
 
@@ -740,7 +738,7 @@ The fourteen earlier records are identical to the evaluation for thirteen proble
 went from 200 to 202 evaluations and 12 to 13 iterations (the exact row Jacobian changes the last
 digits of the path), still `Optimal` and attained; `wrong_gradient` is still the refusal with the
 component named. The heat-flux row is a **cost finding, not a robustness one**: every solver
-attains, mincon's answer is the most accurate by three orders, and it paid 4x fmincon-sqp and 12x
+attains, mincon's answer is the most accurate by three orders, and it paid 12x
 SLSQP because its SQP member does not finish a degenerate vertex. That goes to Phase D as a fourth
 candidate (the SQP member's active-set QP on many rows, and whether a `StepTolerance` point this
 close should count as usable).
@@ -866,8 +864,7 @@ the reason is the model's arithmetic, not the solver's**: the vectorised model f
 `(19, n) @ (n, 346)` where the scalar one forms `(346, n) @ (n,)`, BLAS blocks the two
 differently, 1405 of the 6574 entries of the product differ in the last bit, two of the 19 probe
 values move by 7e-15, the gradient by about 5e-7, and at this degenerate vertex that is enough to
-end at the other vertex of the same objective (-47.457259461579 both ways, the vertex
-`fmincon-sqp` also finds). Evaluated one row at a time the vectorised model is bit-equal to the
+end at the other vertex of the same objective (-47.457259461579 both ways). Evaluated one row at a time the vectorised model is bit-equal to the
 scalar one. So `workers` guarantees the serial iterates and `vectorized` guarantees them only for a
 model whose row arithmetic does not depend on how many rows it is given (elementwise NumPy: yes;
 a matrix product: not necessarily). A first check of this used other points, found no difference
@@ -915,7 +912,7 @@ run and wheel, and one rule was written, measured, falsified and replaced on the
 
 **Candidate 4 diagnosed: not the QP, the multipliers the test sees.** Section 7.16 recorded that on
 `heatflux_design` the SQP member stops at `StepTolerance` 2.1e-5 above the optimum and the
-interior-point member finishes at 4x `fmincon-sqp`'s cost, and guessed at the active-set QP. The
+interior-point member finishes at 477 evaluations, and guessed at the active-set QP. The
 trace says otherwise. The first SQP step lands on the degenerate vertex (20 active rows, 19
 variables, f = -47.45625), which is a saddle point of the Lagrangian. There the QP returns a step
 with a predicted merit decrease of 1e-13 on a merit of 47 (`MINCON_SQP_DEBUG=1`: `delta_m =
@@ -993,7 +990,7 @@ rests on that record.
 | `saddle_step=linearized` | 484 | 87 |
 | both | **87**, gap 9e-14 | **87** |
 
-`fmincon-sqp` needs 120 on this problem and SciPy SLSQP 40 (to a gap of 2.1e-5).
+SciPy SLSQP needs 40 on this problem (to a gap of 2.1e-5).
 
 **Both became defaults** (`zero_step='decrease'`, `saddle_step='linearized'`; `'norm'` and
 `'scale'` restore the behaviour before): neither falsifier fired, the first saves evaluations on
@@ -1006,10 +1003,10 @@ clean; the fixture tables 55/56 and 56/56 / 56/56 / 55/56 with no lie, every ver
 more iterations at the same evaluation count, because the re-test takes an iteration number and no
 work; the interior-point tables are identical); 63 Python tests (three new, in
 `test_sqp_options.py`, on the full-size design with the old behaviour reproduced through the
-options). The friction audit (`bench/results/s7-friction-d`): mincon 14/15, the other four solvers'
+options). The friction audit (`bench/results/s7-friction-d`): mincon 14/15, the other solvers'
 records identical, thirteen of mincon's identical, and two better: `heatflux_design` 477
 evaluations to **87** (the SQP member alone, 5.9 s to 0.05 s, 5e-8 to 2e-13 from the reference
-point; `fmincon-sqp` 120), and `noisy_simulator` 202 to **89**, where the quadratic member used to
+point), and `noisy_simulator` 202 to **89**, where the quadratic member used to
 end `Acceptable` and hand over to a second member and is now certified at the accuracy of its
 finite differences. With Phase C's workers and a 0.2 s model the surrogate now takes 17.5 s serial
 and 10.5 / 6.8 / 5.7 s on 2 / 4 / 8 workers, the iterates identical; 9 of its 87 calls are made one

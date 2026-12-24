@@ -2,6 +2,8 @@
 Python supremacy:
 A nonlinear constrained optimizer in Rust, aimed at what MATLAB's `fmincon`
 does well, with Rust computations for blazing speed and Python wheels built using maturin.
+mincon is an independent project, not affiliated with or endorsed by The MathWorks, Inc.
+([trademarks](#trademarks-and-independence)).
 Experimental releases are [on PyPI](https://pypi.org/project/mincon/): install with
 `pip install mincon`. Version 0.2.0 ([changelog](CHANGELOG.md)) adds macOS wheels to
 Windows and Linux x86_64.
@@ -30,66 +32,48 @@ let p = Problem::new(2, |x| 100.0*(x[1]-x[0]*x[0]).powi(2) + (1.0-x[0]).powi(2))
 let r = minimize(&p, &Options::default())?;
 ```
 
-> **Status: experimental, measured.** Matched against the installed MATLAB
-> R2025b `fmincon` on a 185-problem single-source corpus with an independent
-> KKT oracle (`docs/15_BENCHMARK_PROTOCOL_V2.md`), five rounds of held-out
-> qualification. At defaults mincon attained at least as many targets as
-> `fmincon-interior-point` on every split (held-out rounds: 19 vs 18 of 22,
-> 14 vs 12 of 16, 12 vs 10 of 12) and as many as `fmincon-sqp` on the latest
-> round (12 vs 12); on that round it used 0.81× [0.53, 1.05] the model
-> evaluations of `fmincon-interior-point` and 1.13× [0.97, 1.38] those of
-> `fmincon-sqp`, and returned **13× faster** than the former and 3× faster
-> than the latter in wall-clock time (same laptop, single thread), except on
-> two problems with n ≥ 120 where its dense BFGS iteration count made it
-> slower. The portfolio now has an SQP member (ℓ1 merit, elastic QP, damped
-> BFGS, second-order corrections, a second-order check that walks off saddle
-> points where `fmincon-sqp` and SLSQP stop) that runs first on small
+> **Status: experimental, measured.** Tested on a 185-problem single-source
+> corpus with an independent KKT oracle (`docs/15_BENCHMARK_PROTOCOL_V2.md`),
+> five rounds of held-out qualification. At defaults mincon attained 19 of
+> 22, 14 of 16 and 12 of 12 targets on the first three held-out rounds, and
+> SciPy SLSQP 20, 14 and 12. The portfolio now has an SQP member (ℓ1 merit,
+> elastic QP, damped BFGS, second-order corrections, a second-order check
+> that walks off saddle points where SLSQP stops) that runs first on small
 > problems: on the development corpus it is 0.78× [0.70, 0.86] the
-> interior-point member's evaluations. **The preregistered superiority
-> contract's evaluation interval is still not met at these sample sizes**;
-> see `bench/results/s6v3-final3/README.md`, `docs/17_CLAIM_AUDIT.md` and
-> `docs/16_FAILURE_ATLAS.md` for exactly where fmincon wins. Round 4
+> interior-point member's evaluations. See `docs/17_CLAIM_AUDIT.md` and
+> `docs/16_FAILURE_ATLAS.md` for exactly where mincon loses. Round 4
 > (September 12, 2026, eleven sealed problems with dense coupled Hessians,
-> `bench/results/s6v4-final4`): reliability against fmincon holds (9/11 vs
-> 5/11 with finite differences, 11/11 vs 10/11 with exact derivatives) at
-> 0.85× [0.47, 1.94] and 0.53× [0.25, 1.10] of fmincon-interior-point's
-> evaluations, but SciPy SLSQP attains all eleven at fewer evaluations than
-> mincon, and on these model-bound problems mincon's wall time is 1.4–1.9×
-> fmincon's. The curvature-tracking rebuild (`docs/21`) that cut the
-> development corpus to 0.94× cost 1.24× on the sealed set and is off by
-> default (opt-in `bfgs_rescale`). Round 5 (September 13, 2026, thirteen
-> sealed problems in seven families, `bench/results/s6v5-final5`): **no
-> attainment difference is resolved and mincon is measurably more expensive
-> than SciPy SLSQP.** With finite differences and minimal inputs mincon
-> attains 12/13, behind `fmincon-sqp`, SLSQP and mincon's own SQP member
-> (13/13 each) and ahead of `fmincon-interior-point` (10/13) and
-> trust-constr (11/13); with exact derivatives 13/13. Every paired interval
-> touches zero, and the lead over `fmincon-interior-point` is that solver's
-> own 3000-evaluation factory default firing after 3 % of the offered
-> budget. mincon claimed no false certificate; the run's one false
-> certificate is trust-constr's. Evaluations: 1.52× [1.13, 2.04] of SLSQP
-> with finite differences and 1.85× [1.47, 2.27] with exact derivatives.
-> Wall time on this cheap-model set is 0.28× [0.11, 0.78] `fmincon-sqp` and
-> 0.05× [0.027, 0.107] `fmincon-interior-point`, on top of a model-language
-> confound of up to 8.8× per evaluation. The round's quadratic-program probe
-> changed no attainment outcome on the sealed set, and neither did the
-> quadratic-row default that postdates the run
-> (`bench/results/s6v5-final5-rows`, a disclosed re-run). mincon's one
-> miss is an interior-point stall on a 200-variable deconvolution that its
-> own SQP member solves — the portfolio spent the whole 60 s on the wrong
-> member.
+> `bench/results/s6v4-final4`): mincon attains 9/11 with finite differences
+> and 11/11 with exact derivatives, but SciPy SLSQP attains all eleven at
+> fewer evaluations than mincon. The curvature-tracking rebuild (`docs/21`)
+> that cut the development corpus to 0.94× cost 1.24× on the sealed set and
+> is off by default (opt-in `bfgs_rescale`). Round 5 (September 13, 2026,
+> thirteen sealed problems in seven families, `bench/results/s6v5-final5`):
+> **no attainment difference is resolved and mincon is measurably more
+> expensive than SciPy SLSQP.** With finite differences and minimal inputs
+> mincon attains 12/13, behind SLSQP and mincon's own SQP member (13/13 each)
+> and ahead of trust-constr (11/13); with exact derivatives 13/13. Every
+> paired interval touches zero. mincon claimed no false certificate; the
+> run's one false certificate is trust-constr's. Evaluations: 1.52× [1.13,
+> 2.04] of SLSQP with finite differences and 1.85× [1.47, 2.27] with exact
+> derivatives. The round's quadratic-program probe changed no attainment
+> outcome on the sealed set, and neither did the quadratic-row default that
+> postdates the run (`bench/results/s6v5-final5-rows`, a disclosed re-run).
+> mincon's one miss is an interior-point stall on a 200-variable
+> deconvolution that its own SQP member solves — the portfolio spent the
+> whole 60 s on the wrong member.
 > Earlier in the round a friction audit of fourteen realistic problems
 > (`bench/results/s7-friction`) went from 12/14 to 13/14 as D11 and D12 were
 > fixed (`docs/22_ROUND5_ROBUSTNESS_PLAN.md`); a fifteenth problem, a
 > heat-flux surface design with 1384 linear rows, was added on September 18
-> (`bench/results/s7-friction-b`: 14/15, every solver attains it, mincon at
-> 4× fmincon-sqp's evaluations because its SQP member stopped short of a
-> degenerate vertex and the interior-point member finished; since the two
-> Phase D defaults of `docs/22` section 7.18 it takes 87 evaluations against
-> fmincon-sqp's 120, `bench/results/s7-friction-d`). Phase C of the
-> roadmap (September 18, `docs/22` section 7.17) added parallel and batched
-> finite-difference probes behind `workers=` and `vectorized=`; without them
-> the audit's fifteen records are identical (`bench/results/s7-friction-c`).
+> (`bench/results/s7-friction-b`: 14/15; mincon attains the new one in 477
+> evaluations because its SQP member stopped short of a degenerate vertex and
+> the interior-point member finished; since the two Phase D defaults of
+> `docs/22` section 7.18 it takes 87, `bench/results/s7-friction-d`). Phase C
+> of the roadmap (September 18, `docs/22` section 7.17) added parallel and
+> batched finite-difference probes behind `workers=` and `vectorized=`;
+> without them the audit's fifteen records are identical
+> (`bench/results/s7-friction-c`).
 > **Version 0.2.0 is this tree, released before its own sealed round.** Every
 > sealed comparison above was run on an earlier candidate; the defaults added
 > since round 5 (`quadratic_bands`, `zero_step`, `saddle_step`, the budget
@@ -242,10 +226,8 @@ Python tests of that version.
    iterations; that QP step is the next candidate (`docs/21` §7). Pass exact
    derivatives where you have them: with them mincon attains every round-4
    problem.
-2. **Evaluations against `fmincon-sqp`** are even, not better (1.13×
-   [0.97, 1.38] on the last held-out round; 1.05× on n ≤ 50). `fmincon-sqp`'s
-   `100·n` evaluation cap stops it inside the target tolerance on the large
-   problems where mincon keeps iterating to its optimality tolerance.
+2. **Evaluations against SciPy SLSQP**: SLSQP is cheaper on small dense
+   problems (1.52× [1.13, 2.04] its evaluations on round 5).
 3. **Adaptive barrier stalls** on a few problems (HS63: 39 vs 8 iterations
    monotone) before the monotone fallback fires; the SQP member now runs
    first on those sizes, so the barrier rule matters less than it did.
@@ -274,7 +256,7 @@ Python tests of that version.
    Hessian supplied from Python is taken dense; sparse Hessian structure is
    only available through the Rust `Nlp` trait.
 8. **Unit mismatches between variables** (a 1e6 pressure next to a 1e-6
-   area): every solver in the friction audit, fmincon included, misses the
+   area): every solver in the friction audit misses the
    optimum, and every first-order certificate is fooled because the gradient
    component along the large variable is 1e-7 relative to the other. mincon no
    longer certifies a non-KKT point there (D11, D12) and, with the default
@@ -336,7 +318,7 @@ and the temptation to flatter the numbers is constant. So:
 * `Acceptable` is not counted as success.
 * Known gaps are listed above, not buried.
 * When the CUTEst run happens, the README will name the problem classes where
-  `fmincon` still wins.
+  other solvers still win.
 
 A benchmark with no losses in it is a benchmark nobody believes.
 
@@ -344,8 +326,24 @@ A benchmark with no losses in it is a benchmark nobody believes.
 
 ## Licence
 
-MIT or Apache-2.0, at your option. Every dependency is MIT, Apache-2.0 or BSD;
-nothing here requires a licence, a Fortran toolchain, or HSL.
+MIT or Apache-2.0, at your option. Every dependency has a permissive licence
+(MIT, Apache-2.0 or BSD, plus matplotlib's own for the optional `bench` extra);
+nothing here requires a licence, a Fortran toolchain, or HSL. The sparse
+factorization adapts code from QDLDL; its credit and the other third-party
+notices are in [`NOTICE`](NOTICE) and the wheel's `THIRD_PARTY_LICENSES.txt`.
+
+## Trademarks and independence
+
+MATLAB is a registered trademark of The MathWorks, Inc., and `fmincon` is part
+of their Optimization Toolbox. mincon is its own project: not affiliated with,
+sponsored by or endorsed by MathWorks, and with no MathWorks code in it. We use
+the names `fmincon` and `MATLAB` only to say what the interface is compatible
+with and what the benchmark scripts can run. You don't need MATLAB to install
+or use mincon. The papers behind the algorithms are listed in
+[`docs/09_RESOURCES.md`](docs/09_RESOURCES.md).
+
+We used to publish `fmincon` benchmark results here. They were removed in
+December 2026, and mincon makes no performance claim against `fmincon`.
 
 ## Acknowledgements
 

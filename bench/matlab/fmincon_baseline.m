@@ -13,8 +13,8 @@ function fmincon_baseline(problem_list, out_file, algorithm, maxtime)
 % numbers from a paper that used a different problem set, a different machine
 % and a different MATLAB version.
 %
-% Run this, commit the resulting .jsonl next to the other results, and
-% profiles.py will treat 'fmincon' as one more solver. Its records have exactly
+% Run this, keep the resulting .jsonl local (fmincon results are not published
+% here), and profiles.py will treat 'fmincon' as one more solver. Its records have exactly
 % the same schema as runner.py's.
 %
 % REQUIREMENTS
@@ -27,7 +27,7 @@ function fmincon_baseline(problem_list, out_file, algorithm, maxtime)
 % FAIRNESS RULES  -- these are not optional if the comparison is to mean anything
 %
 %   1. No gradients are supplied, to either solver. The plug-and-play case is
-%      what fmincon is famous for and it is the case we claim to beat.
+%      what fmincon is famous for and it is the case that matters.
 %   2. Default options otherwise, except the time limit. Tuning fmincon down or
 %      mincon up invalidates the comparison.
 %   3. The success criterion is applied later, by profiles.py, from the
