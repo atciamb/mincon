@@ -14,7 +14,7 @@ seconds) and define the **performance ratio**
 The profile is `rho_s(tau) = fraction of problems with r(p,s) <= tau`. Read it
 as: `rho_s(1)` is how often `s` was the *fastest*, and `rho_s(tau -> inf)` is
 how often it solved the problem at all — the **robustness** number, which is
-the one that matters most here and the one `fmincon` currently wins.
+the one that matters most here.
 
 Unsolved problems get `r = inf`, so they never contribute, which is the whole
 point of the construction: a solver cannot buy a good profile by failing fast.

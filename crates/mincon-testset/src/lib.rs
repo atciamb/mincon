@@ -18,7 +18,7 @@
 //! belong compiled into a Rust crate — it is driven from Python through S2MPJ
 //! by `bench/`. See `docs/08_BENCHMARK_PROTOCOL.md`. The set in this crate is
 //! the *fast* gate that runs on every commit; CUTEst is the *slow* gate that
-//! runs nightly and decides whether we are actually beating `fmincon`.
+//! runs nightly, on problems we didn't pick.
 //!
 //! # Honesty about the reference values
 //!

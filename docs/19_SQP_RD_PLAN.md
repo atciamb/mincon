@@ -88,8 +88,8 @@ mincon's ten non-attainments split into three groups.
 
 ### 2.3 Where SQP should pay
 
-On problems every solver attains, SLSQP needs fewer track-A evaluations than
-the interior-point codes. The mechanism, from the traces: an SQP step needs
+On problems both attain, SLSQP needs fewer track-A evaluations than mincon's
+interior-point member. The mechanism, from the traces: an SQP step needs
 one gradient per iteration and converges in fewer iterations on problems with
 few active constraints because it does not have to drive a barrier parameter
 to zero; an interior-point method spends its first iterations centring and its
